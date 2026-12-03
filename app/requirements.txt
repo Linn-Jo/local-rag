@@ -1,0 +1,6 @@
+fastapi
+uvicorn
+httpx
+qdrant-client
+pypdf
+pydantic-settings
