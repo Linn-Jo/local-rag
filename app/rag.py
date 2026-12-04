@@ -1,9 +1,12 @@
 import httpx
 import json
-from qdrant_client import QdrantClient
+import time 
 
 from config import settings
 from ingest import COLLECTION, embed
+from logs import log_request
+from qdrant_client import QdrantClient
+
 
 
 def retrieve(question: str, top_k: int = 4) -> list[dict]:
@@ -40,7 +43,8 @@ def build_context(chunks: list[dict]) -> str:
 
 
 def answer(question: str, top_k: int = 4) -> dict:
-    """Retrieve chunks, ask Llama to answer from them, return answer + sources."""
+    """Retrieve chunks, ask the LLM to answer from them, return answer + sources."""
+    started = time.perf_counter()
     chunks = retrieve(question, top_k)
     user_message = f"Context:\n{build_context(chunks)}\n\nQuestion: {question}"
 
@@ -58,9 +62,20 @@ def answer(question: str, top_k: int = 4) -> dict:
         timeout=300,
     )
     response.raise_for_status()
+    data = response.json()
+
+    log_request(
+        endpoint="ask",
+        model=settings.llm_model,
+        latency_s=round(time.perf_counter() - started, 2),
+        prompt_tokens=data.get("prompt_eval_count", 0),
+        completion_tokens=data.get("eval_count", 0),
+        sources=len(chunks),
+        question_chars=len(question),
+    )
 
     return {
-        "answer": response.json()["message"]["content"],
+        "answer": data["message"]["content"],
         "sources": [
             {"source": c["source"], "page": c["page"], "score": round(c["score"], 3)}
             for c in chunks
@@ -70,6 +85,7 @@ def answer(question: str, top_k: int = 4) -> dict:
 
 def answer_stream(question: str, top_k: int = 4):
     """Yield the answer as Server-Sent Events: sources first, then tokens, then done."""
+    started = time.perf_counter()
     chunks = retrieve(question, top_k)
     sources = [
         {"source": c["source"], "page": c["page"], "score": round(c["score"], 3)}
@@ -88,6 +104,7 @@ def answer_stream(question: str, top_k: int = 4):
         "options": {"temperature": 0},
     }
 
+    prompt_tokens = completion_tokens = 0
     with httpx.stream("POST", f"{settings.ollama_url}/api/chat", json=payload, timeout=300) as response:
         response.raise_for_status()
         for line in response.iter_lines():
@@ -98,6 +115,17 @@ def answer_stream(question: str, top_k: int = 4):
             if token:
                 yield f"data: {json.dumps({'type': 'token', 'text': token})}\n\n"
             if data.get("done"):
+                prompt_tokens = data.get("prompt_eval_count", 0)
+                completion_tokens = data.get("eval_count", 0)
                 break
 
+    log_request(
+        endpoint="ask_stream",
+        model=settings.llm_model,
+        latency_s=round(time.perf_counter() - started, 2),
+        prompt_tokens=prompt_tokens,
+        completion_tokens=completion_tokens,
+        sources=len(chunks),
+        question_chars=len(question),
+    )
     yield f"data: {json.dumps({'type': 'done'})}\n\n"
