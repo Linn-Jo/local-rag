@@ -35,6 +35,7 @@ async def health():
         "status": "ok" if ollama == qdrant == "ok" else "degraded",
         "ollama": ollama,
         "qdrant": qdrant,
+        "llm_model": settings.llm_model,
     }
 
 
