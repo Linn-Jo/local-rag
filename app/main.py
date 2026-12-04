@@ -1,9 +1,20 @@
+import os
+import tempfile
+
 import httpx
-from fastapi import FastAPI
+from fastapi import FastAPI, File, HTTPException, UploadFile
+from pydantic import BaseModel
 
 from config import settings
+from ingest import ingest_pdf
+from rag import answer
 
 app = FastAPI(title="Local RAG")
+
+
+class AskRequest(BaseModel):
+    question: str
+    top_k: int = 4
 
 
 async def check(url: str) -> str:
@@ -24,3 +35,26 @@ async def health():
         "ollama": ollama,
         "qdrant": qdrant,
     }
+
+
+@app.post("/ingest")
+def ingest(file: UploadFile = File(...)):
+    filename = os.path.basename(file.filename or "")
+    if not filename.lower().endswith(".pdf"):
+        raise HTTPException(status_code=400, detail="Only PDF files are supported")
+
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, filename)
+        with open(path, "wb") as f:
+            f.write(file.file.read())
+        try:
+            chunks = ingest_pdf(path)
+        except IndexError:
+            raise HTTPException(status_code=422, detail="No readable text found in this PDF")
+
+    return {"source": filename, "chunks_stored": chunks}
+
+
+@app.post("/ask")
+def ask(request: AskRequest):
+    return answer(request.question, request.top_k)

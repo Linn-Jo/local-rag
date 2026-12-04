@@ -1,6 +1,7 @@
 fastapi
 uvicorn
 httpx
-qdrant-client
+qdrant-client>=1.15,<1.16
 pypdf
 pydantic-settings
+python-multipart
