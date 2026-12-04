@@ -1,4 +1,5 @@
 import httpx
+import json
 from qdrant_client import QdrantClient
 
 from config import settings
@@ -65,3 +66,38 @@ def answer(question: str, top_k: int = 4) -> dict:
             for c in chunks
         ],
     }
+
+
+def answer_stream(question: str, top_k: int = 4):
+    """Yield the answer as Server-Sent Events: sources first, then tokens, then done."""
+    chunks = retrieve(question, top_k)
+    sources = [
+        {"source": c["source"], "page": c["page"], "score": round(c["score"], 3)}
+        for c in chunks
+    ]
+    yield f"data: {json.dumps({'type': 'sources', 'sources': sources})}\n\n"
+
+    user_message = f"Context:\n{build_context(chunks)}\n\nQuestion: {question}"
+    payload = {
+        "model": settings.llm_model,
+        "messages": [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": user_message},
+        ],
+        "stream": True,
+        "options": {"temperature": 0},
+    }
+
+    with httpx.stream("POST", f"{settings.ollama_url}/api/chat", json=payload, timeout=300) as response:
+        response.raise_for_status()
+        for line in response.iter_lines():
+            if not line:
+                continue
+            data = json.loads(line)
+            token = data.get("message", {}).get("content", "")
+            if token:
+                yield f"data: {json.dumps({'type': 'token', 'text': token})}\n\n"
+            if data.get("done"):
+                break
+
+    yield f"data: {json.dumps({'type': 'done'})}\n\n"

@@ -3,11 +3,12 @@ import tempfile
 
 import httpx
 from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from config import settings
 from ingest import ingest_pdf
-from rag import answer
+from rag import answer, answer_stream
 
 app = FastAPI(title="Local RAG")
 
@@ -58,3 +59,11 @@ def ingest(file: UploadFile = File(...)):
 @app.post("/ask")
 def ask(request: AskRequest):
     return answer(request.question, request.top_k)
+
+
+@app.post("/ask/stream")
+def ask_stream(request: AskRequest):
+    return StreamingResponse(
+        answer_stream(request.question, request.top_k),
+        media_type="text/event-stream",
+    )
