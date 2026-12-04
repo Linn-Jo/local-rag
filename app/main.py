@@ -3,7 +3,7 @@ import tempfile
 
 import httpx
 from fastapi import FastAPI, File, HTTPException, UploadFile
-from fastapi.responses import StreamingResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel
 
 from config import settings
@@ -68,3 +68,7 @@ def ask_stream(request: AskRequest):
         answer_stream(request.question, request.top_k),
         media_type="text/event-stream",
     )
+
+@app.get("/", include_in_schema=False)
+def index():
+    return FileResponse(os.path.join(os.path.dirname(__file__), "static", "index.html"))
