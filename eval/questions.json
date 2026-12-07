@@ -4,5 +4,19 @@
   {"question": "What is process synchronization?", "pages": [90]},
   {"question": "Which algorithm is used for deadlock avoidance?", "pages": [91, 99]},
   {"question": "What is an operating system?", "pages": [86]},
-  {"question": "What is the capital of Australia?", "pages": []}
+  {"question": "What is the capital of Australia?", "pages": []},
+  {"question": "I free some heap memory, but another variable still points to it and I keep using it. What is that variable called?", "pages": [16]},
+  {"question": "Which memory function hands back memory already set to zero?", "pages": [17]},
+  {"question": "Why can't a class be one that must be subclassed and also one that can't be subclassed?", "pages": [39]},
+  {"question": "Why does a program compiled once run on both Windows and Linux?", "pages": [41]},
+  {"question": "What's the best structure for always serving the most urgent item next?", "pages": [64, 56, 58]},
+  {"question": "In an ordered binary tree, which way of visiting the nodes lists the values smallest to largest?", "pages": [57, 64]},
+  {"question": "The client can't say clearly what they want at the start. Which approach helps?", "pages": [72, 71]},
+  {"question": "After a bug fix, the team re-runs old checks to make sure nothing else broke. What is this called?", "pages": [76]},
+  {"question": "Two programs each hold what the other needs and both wait forever. What must all be true for this?", "pages": [90]},
+  {"question": "When does a route-finding method that adds distance so far to estimated distance left always find the best route?", "pages": [108]},
+  {"question": "With 99% legitimate transactions, why is the share of correct predictions a misleading score?", "pages": [129, 136]},
+  {"question": "The training loss keeps jumping around and never settles. Which setting is probably too high?", "pages": [131]},
+  {"question": "What is the best recipe for a chocolate cake?", "pages": []},
+  {"question": "Who won the football World Cup in 2018?", "pages": []}
 ]
