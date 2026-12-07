@@ -1,12 +1,12 @@
-import httpx
 import json
-import time 
+import time
+
+import httpx
+from qdrant_client import QdrantClient
 
 from config import settings
 from ingest import COLLECTION, embed
 from logs import log_request
-from qdrant_client import QdrantClient
-
 
 
 def retrieve(question: str, top_k: int = 4) -> list[dict]:

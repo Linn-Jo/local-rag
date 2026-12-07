@@ -1,0 +1,4 @@
+src = ["app"]
+
+[lint.per-file-ignores]
+"app/main.py" = ["B008"]

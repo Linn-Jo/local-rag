@@ -1,11 +1,13 @@
-import httpx
 import os
 import uuid
 
+import httpx
 from pypdf import PdfReader
-from config import settings
 from qdrant_client import QdrantClient
 from qdrant_client.models import Distance, PointStruct, VectorParams
+
+from config import settings
+
 
 def read_pdf(path: str) -> list[dict]:
     """Return a list of {"page": number, "text": text} for each page."""
