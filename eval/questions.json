@@ -1,0 +1,8 @@
+[
+  {"question": "What is deadlock?", "pages": [90]},
+  {"question": "What is deadlock avoidance?", "pages": [91]},
+  {"question": "What is process synchronization?", "pages": [90]},
+  {"question": "Which algorithm is used for deadlock avoidance?", "pages": [91, 99]},
+  {"question": "What is an operating system?", "pages": [86]},
+  {"question": "What is the capital of Australia?", "pages": []}
+]
